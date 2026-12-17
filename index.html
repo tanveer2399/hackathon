@@ -414,9 +414,139 @@
 
     .metric-strip .kpi { min-height: 94px; }
 
+    .chart-explorer {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 15px;
+    }
+
+    .chart-picker {
+      display: grid;
+      align-content: start;
+      gap: 7px;
+    }
+
+    .chart-choice {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 11px;
+      background: #f7f8fc;
+      color: #536078;
+      text-align: left;
+      font: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .chart-choice:hover { background: #eef1fb; }
+
+    .chart-choice.active {
+      border-color: #dce4ff;
+      background: #edf1ff;
+      color: #405fca;
+      font-weight: 750;
+    }
+
+    .chart-display { min-width: 0; }
+
+    .chart-note {
+      margin: -5px 0 12px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .interactive-bars {
+      display: grid;
+      gap: 9px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding: 3px 8px 3px 0;
+    }
+
+    .interactive-bar-row {
+      display: grid;
+      grid-template-columns: minmax(100px, 150px) minmax(50px, 1fr) 76px;
+      align-items: center;
+      gap: 10px;
+      min-height: 19px;
+      font-size: 10.5px;
+    }
+
+    .interactive-bar-label {
+      overflow: hidden;
+      color: #4e5a71;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .interactive-track {
+      height: 11px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf0f7;
+    }
+
+    .interactive-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #91a6f5, #5578ee);
+      transition: width .25s ease;
+    }
+
+    .interactive-bar-value {
+      color: #4c5870;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .distribution-layout {
+      display: grid;
+      grid-template-columns: 180px minmax(150px, 1fr);
+      align-items: center;
+      gap: 20px;
+      min-height: 220px;
+    }
+
+    .distribution-donut {
+      width: 155px;
+      height: 155px;
+      margin: auto;
+      position: relative;
+      border-radius: 50%;
+    }
+
+    .distribution-donut::after {
+      content: "";
+      position: absolute;
+      inset: 23px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .distribution-center {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .distribution-center strong { font-size: 20px; }
+    .distribution-center span { color: var(--muted); font-size: 10px; }
+
+    .distribution-legend { display: grid; gap: 12px; }
+
+    .distribution-legend .legend-row { font-size: 11px; }
+
     @media (max-width: 1100px) {
       .kpis { grid-template-columns: repeat(3, 1fr); }
       .grid { grid-template-columns: 1fr; }
+      .chart-explorer { grid-template-columns: 175px minmax(0, 1fr); }
     }
 
     @media (max-width: 760px) {
@@ -434,6 +564,10 @@
       .kpis, .metric-strip { grid-template-columns: repeat(2, 1fr); }
       .lower-grid { grid-template-columns: 1fr; }
       .status-layout { grid-template-columns: 1fr; }
+      .chart-explorer { grid-template-columns: 1fr; }
+      .chart-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .distribution-layout { grid-template-columns: 1fr; }
+      .interactive-bar-row { grid-template-columns: 95px minmax(40px, 1fr) 65px; gap: 7px; }
     }
   </style>
 </head>
@@ -491,6 +625,27 @@
             <div class="kpi-label">Attended Minutes</div>
             <div class="kpi-value">9.41M</div>
             <div class="kpi-foot">72.52 avg. minutes</div>
+          </div>
+        </div>
+
+        <div class="card chart-explorer">
+          <div>
+            <div class="card-head"><div class="card-title">Choose a chart</div></div>
+            <div class="chart-picker" role="group" aria-label="Select dashboard chart">
+              <button class="chart-choice active" type="button" data-chart="distribution" aria-pressed="true">Attendance Distribution</button>
+              <button class="chart-choice" type="button" data-chart="cohort" aria-pressed="false">Attendance by Cohort</button>
+              <button class="chart-choice" type="button" data-chart="source" aria-pressed="false">Attendance by Source</button>
+              <button class="chart-choice" type="button" data-chart="quality" aria-pressed="false">Data Quality Issues</button>
+              <button class="chart-choice" type="button" data-chart="reconciliation" aria-pressed="false">Reconciliation Funnel</button>
+            </div>
+          </div>
+          <div class="chart-display" aria-live="polite">
+            <div class="card-head">
+              <div class="card-title" id="selected-chart-title">Attendance Distribution</div>
+              <div class="badge" id="selected-chart-badge">188,008 records</div>
+            </div>
+            <div class="chart-note" id="selected-chart-note">Select a chart name to view its data visualization.</div>
+            <div id="selected-chart"></div>
           </div>
         </div>
 
@@ -688,6 +843,127 @@
           <strong>${value.toLocaleString()}</strong>
         </div>`);
     });
+
+    const interactiveCharts = {
+      distribution: {
+        title: "Attendance Distribution",
+        badge: "188,008 records",
+        note: "Status share of all candidate records. The provisional attendance KPI is 74.18% of known statuses.",
+        type: "distribution",
+        data: [
+          ["Present", 137355, "var(--blue)"],
+          ["Absent", 36967, "var(--red)"],
+          ["Excused", 10832, "var(--amber)"],
+          ["Unknown / missing", 2854, "#ccd3df"]
+        ]
+      },
+      cohort: {
+        title: "Attendance by Cohort",
+        badge: "Provisional rate",
+        note: "Present ÷ (Present + Absent + Excused); each bar is plotted against a 100% scale.",
+        type: "bars",
+        scaleMax: 100,
+        format: value => `${value.toFixed(2)}%`,
+        data: cohortRates.map((rate, i) => [`CO${String(i + 1).padStart(2, "0")}`, rate])
+      },
+      source: {
+        title: "Attendance by Source",
+        badge: "3 attendance sources",
+        note: "Present records divided by all candidate records received from each source.",
+        type: "bars",
+        scaleMax: 100,
+        format: value => `${value.toFixed(2)}%`,
+        data: sourceData.map(([name, total, present]) => [name, present / total * 100])
+      },
+      quality: {
+        title: "Data Quality Issues",
+        badge: "Candidate records",
+        note: "Rows with the issue shown; a row may appear in more than one quality category.",
+        type: "bars",
+        format: value => Math.round(value).toLocaleString(),
+        data: [
+          ["Missing learner ID", 1040],
+          ["Missing course ID", 1442],
+          ["Missing attendance status", 1134],
+          ["Missing attended minutes", 7848],
+          ["Negative attended minutes", 1094],
+          ["Above scheduled duration", 1068]
+        ]
+      },
+      reconciliation: {
+        title: "Reconciliation Funnel",
+        badge: "Source to candidates",
+        note: "Exact duplicates are removed first; conflicting obligations are held out of the candidate set.",
+        type: "bars",
+        data: [
+          ["Original source rows", 200000],
+          ["After duplicate removal", 192000],
+          ["Conflict rows held for review", 3992],
+          ["Candidate rows", 188008]
+        ]
+      }
+    };
+
+    function renderInteractiveChart(chartKey) {
+      const chart = interactiveCharts[chartKey];
+      document.getElementById("selected-chart-title").textContent = chart.title;
+      document.getElementById("selected-chart-badge").textContent = chart.badge;
+      document.getElementById("selected-chart-note").textContent = chart.note;
+
+      const container = document.getElementById("selected-chart");
+      if (chart.type === "distribution") {
+        const total = chart.data.reduce((sum, item) => sum + item[1], 0);
+        let currentPercent = 0;
+        const segments = chart.data.map(([, value, color]) => {
+          const start = currentPercent;
+          currentPercent += value / total * 100;
+          return `${color} ${start}% ${currentPercent}%`;
+        }).join(", ");
+        const legend = chart.data.map(([name, value, color]) => `
+          <div class="legend-row">
+            <span class="dot" style="background:${color}"></span>
+            <span>${name}</span>
+            <span class="legend-value">${value.toLocaleString()}</span>
+          </div>`).join("");
+        container.innerHTML = `
+          <div class="distribution-layout">
+            <div class="distribution-donut" role="img" aria-label="Attendance distribution by status"
+              style="background:conic-gradient(${segments})">
+              <div class="distribution-center"><strong>188,008</strong><span>candidate records</span></div>
+            </div>
+            <div class="distribution-legend">${legend}</div>
+          </div>`;
+        return;
+      }
+
+      const scaleMax = chart.scaleMax || Math.max(...chart.data.map(([, value]) => value));
+      container.innerHTML = `<div class="interactive-bars">${
+        chart.data.map(([name, value]) => {
+          const width = Math.min(value / scaleMax * 100, 100);
+          const formatted = chart.format ? chart.format(value) : value.toLocaleString();
+          return `
+            <div class="interactive-bar-row">
+              <div class="interactive-bar-label" title="${name}">${name}</div>
+              <div class="interactive-track" role="img" aria-label="${name}: ${formatted}">
+                <div class="interactive-fill" style="width:${width}%"></div>
+              </div>
+              <div class="interactive-bar-value">${formatted}</div>
+            </div>`;
+        }).join("")
+      }</div>`;
+    }
+
+    document.querySelectorAll(".chart-choice").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".chart-choice").forEach(choice => {
+          const selected = choice === button;
+          choice.classList.toggle("active", selected);
+          choice.setAttribute("aria-pressed", String(selected));
+        });
+        renderInteractiveChart(button.dataset.chart);
+      });
+    });
+    renderInteractiveChart("distribution");
 
     let conflictRows = [];
 
