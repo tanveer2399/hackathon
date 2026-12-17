@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Attendance Command Center</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #68738a;
+      --paper: #f4f6fb;
+      --card: #ffffff;
+      --line: #e7eaf2;
+      --navy: #263766;
+      --blue: #5578ee;
+      --green: #31aa78;
+      --amber: #efa94a;
+      --red: #df6b78;
+      --violet: #7a67c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      background: #202c4d;
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 36px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: .2px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #fff;
+      color: #202c4d;
+      font-size: 18px;
+    }
+
+    nav { display: grid; gap: 7px; }
+
+    .nav-item {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 12px;
+      background: transparent;
+      color: #bac4d9;
+      text-align: left;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: rgba(255,255,255,.11);
+      color: #fff;
+      box-shadow: inset 3px 0 #87a2ff;
+    }
+
+    .side-status {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 24px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding-top: 16px;
+      color: #aeb8cd;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    main {
+      min-width: 0;
+      padding: 27px 34px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 23px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      letter-spacing: -.3px;
+    }
+
+    .subtitle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .period {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 9px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 15px;
+    }
+
+    .kpi {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 17px 17px 14px;
+      box-shadow: 0 3px 12px rgba(27,39,79,.025);
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .45px;
+    }
+
+    .kpi-value {
+      margin-top: 9px;
+      font-size: 27px;
+      line-height: 1;
+      font-weight: 780;
+      letter-spacing: -.6px;
+    }
+
+    .kpi-foot {
+      margin-top: 9px;
+      color: #8790a2;
+      font-size: 10.5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, .85fr);
+      gap: 15px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(27,39,79,.025);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .badge {
+      border-radius: 999px;
+      background: #edf1ff;
+      color: #536da8;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .status-layout {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      align-items: center;
+      min-height: 220px;
+    }
+
+    .donut {
+      --present: 74.18%;
+      width: 145px;
+      height: 145px;
+      margin: auto;
+      position: relative;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 74.18%, var(--red) 74.18% 94.28%, var(--amber) 94.28% 100%);
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .donut-center {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+
+    .donut-center strong { font-size: 24px; }
+    .donut-center span { color: var(--muted); font-size: 10px; }
+
+    .legend { display: grid; gap: 12px; }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 10px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-value { font-weight: 750; }
+
+    .bar-chart {
+      height: 220px;
+      display: flex;
+      align-items: end;
+      gap: 7px;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 4px 0;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      align-items: center;
+      min-width: 14px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 28px;
+      min-height: 4px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #7d98f4, #5578ee);
+      transition: height .25s;
+    }
+
+    .bar-label {
+      height: 22px;
+      padding-top: 5px;
+      color: var(--muted);
+      font-size: 8.5px;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .source-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 42px;
+      align-items: center;
+      gap: 9px;
+      margin: 11px 0;
+      font-size: 11px;
+    }
+
+    .track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #edf0f7;
+    }
+
+    .track-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+    }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .quality-item {
+      border-radius: 9px;
+      background: #f7f8fc;
+      padding: 12px;
+    }
+
+    .quality-item strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .quality-item span {
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 9px 10px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+    }
+
+    input { flex: 1; min-width: 180px; }
+
+    .table-wrap {
+      max-height: 580px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f7f8fb;
+      color: #626d82;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+    }
+
+    tbody tr:hover td { background: #fafbfe; }
+
+    .status-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 7px;
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .status-present { background: #dff4ea; color: #25835d; }
+    .status-absent { background: #fde7e9; color: #b44c58; }
+    .status-excused { background: #fff1d9; color: #986c29; }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .metric-strip .kpi { min-height: 94px; }
+
+    @media (max-width: 1100px) {
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        padding: 16px;
+      }
+      .brand { margin-bottom: 12px; }
+      nav { grid-template-columns: repeat(3, 1fr); }
+      .nav-item { text-align: center; }
+      .side-status { display: none; }
+      main { padding: 20px 16px; }
+      .kpis, .metric-strip { grid-template-columns: repeat(2, 1fr); }
+      .lower-grid { grid-template-columns: 1fr; }
+      .status-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">CA</div>
+        <span>Training IQ</span>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="reconciliation">Data Quality</button>
+        <button class="nav-item" data-view="conflicts">Conflict Review</button>
+      </nav>
+      <div class="side-status">
+        <strong>Dataset</strong><br>
+        UC06 Training<br>
+        200,000 source rows
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Attendance Overview</h1>
+          <div class="subtitle" id="page-subtitle">Validated training activity dashboard</div>
+        </div>
+        <div class="period">Sep 1 – Sep 28, 2026</div>
+      </header>
+
+      <section class="view active" id="overview">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Candidate Rows</div>
+            <div class="kpi-value">188,008</div>
+            <div class="kpi-foot">94.0% of source data</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Attendance Rate</div>
+            <div class="kpi-value">74.18%</div>
+            <div class="kpi-foot">Present ÷ known status</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Present</div>
+            <div class="kpi-value">137,355</div>
+            <div class="kpi-foot">73.1% of candidates</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Absent</div>
+            <div class="kpi-value">36,967</div>
+            <div class="kpi-foot">19.7% of candidates</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Attended Minutes</div>
+            <div class="kpi-value">9.41M</div>
+            <div class="kpi-foot">72.52 avg. minutes</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Attendance Distribution</div>
+              <div class="badge">Provisional</div>
+            </div>
+            <div class="status-layout">
+              <div class="donut">
+                <div class="donut-center">
+                  <strong>74.18%</strong>
+                  <span>attendance</span>
+                </div>
+              </div>
+              <div class="legend">
+                <div class="legend-row">
+                  <span class="dot" style="background:var(--blue)"></span>
+                  <span>Present</span>
+                  <span class="legend-value">137,355</span>
+                </div>
+                <div class="legend-row">
+                  <span class="dot" style="background:var(--red)"></span>
+                  <span>Absent</span>
+                  <span class="legend-value">36,967</span>
+                </div>
+                <div class="legend-row">
+                  <span class="dot" style="background:var(--amber)"></span>
+                  <span>Excused</span>
+                  <span class="legend-value">10,832</span>
+                </div>
+                <div class="legend-row">
+                  <span class="dot" style="background:#ccd3df"></span>
+                  <span>Unknown / missing</span>
+                  <span class="legend-value">2,854</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Attendance by Cohort</div>
+              <div class="badge">CO01–CO20</div>
+            </div>
+            <div class="bar-chart" id="cohort-chart"></div>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Performance by Source</div>
+              <div class="badge">Candidates</div>
+            </div>
+            <div id="source-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Data Quality Checks</div>
+              <div class="badge">Review Queue</div>
+            </div>
+            <div class="quality-grid">
+              <div class="quality-item"><strong>8,000</strong><span>exact duplicates</span></div>
+              <div class="quality-item"><strong>3,992</strong><span>conflicting rows</span></div>
+              <div class="quality-item"><strong>1,094</strong><span>negative durations</span></div>
+              <div class="quality-item"><strong>1,068</strong><span>over-scheduled durations</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="reconciliation">
+        <div class="metric-strip">
+          <div class="kpi"><div class="kpi-label">Source Rows</div><div class="kpi-value">200,000</div></div>
+          <div class="kpi"><div class="kpi-label">Duplicates Removed</div><div class="kpi-value">8,000</div></div>
+          <div class="kpi"><div class="kpi-label">Conflicts Quarantined</div><div class="kpi-value">3,992</div></div>
+          <div class="kpi"><div class="kpi-label">Candidate Rows</div><div class="kpi-value">188,008</div></div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Reconciliation Funnel</div></div>
+            <div id="reconciliation-bars" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Missing Data</div></div>
+            <div id="missing-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="conflicts">
+        <div class="toolbar">
+          <input id="table-search" type="search" placeholder="Search record, obligation, learner, cohort or status">
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option>PRESENT</option>
+            <option>ABSENT</option>
+            <option>EXCUSED</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Record</th>
+                <th>Obligation</th>
+                <th>Learner</th>
+                <th>Cohort</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Attended</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="conflict-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const navItems = document.querySelectorAll(".nav-item");
+    const views = document.querySelectorAll(".view");
+    const titles = {
+      overview: ["Attendance Overview", "Validated training activity dashboard"],
+      reconciliation: ["Data Quality", "Source-to-candidate reconciliation"],
+      conflicts: ["Conflict Review", "Rows excluded because obligations contain multiple records"]
+    };
+
+    navItems.forEach(item => item.addEventListener("click", () => {
+      navItems.forEach(n => n.classList.remove("active"));
+      item.classList.add("active");
+      views.forEach(v => v.classList.remove("active"));
+      document.getElementById(item.dataset.view).classList.add("active");
+      document.getElementById("page-title").textContent = titles[item.dataset.view][0];
+      document.getElementById("page-subtitle").textContent = titles[item.dataset.view][1];
+    }));
+
+    const cohortRates = [74.5064,74.3919,74.5753,73.1063,74.1971,73.6836,73.9102,74.6426,73.8402,75.0028,73.6557,74.1815,74.9753,74.7016,73.8161,74.2693,74.2231,74.2246,73.4669,73.9598];
+    const cohortChart = document.getElementById("cohort-chart");
+    cohortRates.forEach((rate, i) => {
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const normalized = (rate - 72) / 4 * 100;
+      col.innerHTML = `<div class="bar" title="CO${String(i + 1).padStart(2,"0")}: ${rate.toFixed(2)}%" style="height:${normalized}%"></div><div class="bar-label">${i + 1}</div>`;
+      cohortChart.appendChild(col);
+    });
+
+    const sourceData = [
+      ["Instructor register", 62505, 45701],
+      ["Learning portal", 62689, 45731],
+      ["Meeting export", 62814, 45923]
+    ];
+    const sourceBars = document.getElementById("source-bars");
+    sourceData.forEach(([name, total, present]) => {
+      const rate = present / total * 100;
+      sourceBars.insertAdjacentHTML("beforeend", `
+        <div class="source-row">
+          <span>${name}</span>
+          <div class="track"><div class="track-fill" style="width:${rate}%"></div></div>
+          <strong>${rate.toFixed(1)}%</strong>
+        </div>`);
+    });
+
+    const recon = [
+      ["Source", 200000],
+      ["After dedupe", 192000],
+      ["Candidates", 188008]
+    ];
+    const reconBars = document.getElementById("reconciliation-bars");
+    recon.forEach(([name, value]) => {
+      const height = value / 200000 * 82 + 8;
+      reconBars.insertAdjacentHTML("beforeend", `
+        <div class="bar-col" title="${name}: ${value.toLocaleString()}">
+          <div class="bar" style="height:${height}%"></div>
+          <div class="bar-label">${name}</div>
+        </div>`);
+    });
+
+    const missingBars = document.getElementById("missing-bars");
+    [
+      ["Learner ID", 1040],
+      ["Course ID", 1442],
+      ["Attendance status", 1134],
+      ["Attended minutes", 7848]
+    ].forEach(([name, value]) => {
+      const pct = value / 1442 * 100;
+      missingBars.insertAdjacentHTML("beforeend", `
+        <div class="source-row">
+          <span>${name}</span>
+          <div class="track"><div class="track-fill" style="width:${pct}%;background:var(--amber)"></div></div>
+          <strong>${value.toLocaleString()}</strong>
+        </div>`);
+    });
+
+    let conflictRows = [];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (char === '"' && quoted && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === ',' && !quoted) {
+          row.push(field);
+          field = "";
+        } else if ((char === '\n' || char === '\r') && !quoted) {
+          if (char === '\r' && text[i + 1] === '\n') i++;
+          row.push(field);
+          if (row.some(v => v !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+      if (field || row.length) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function renderConflictTable() {
+      const search = document.getElementById("table-search").value.toUpperCase();
+      const status = document.getElementById("status-filter").value;
+      const tbody = document.getElementById("conflict-table");
+      const filtered = conflictRows.filter(r => {
+        const matchesStatus = !status || r.status === status;
+        const haystack = [r.record, r.obligation, r.learner, r.cohort, r.course, r.status].join(" ").toUpperCase();
+        return matchesStatus && (!search || haystack.includes(search));
+      }).slice(0, 300);
+
+      tbody.innerHTML = filtered.map(r => {
+        const statusClass = r.status === "PRESENT" ? "status-present" :
+          r.status === "ABSENT" ? "status-absent" : "status-excused";
+        return `<tr>
+          <td>${r.record}</td>
+          <td>${r.obligation}</td>
+          <td>${r.learner || "Missing"}</td>
+          <td>${r.cohort}</td>
+          <td>${r.course || "Missing"}</td>
+          <td><span class="status-pill ${statusClass}">${r.status || "UNKNOWN"}</span></td>
+          <td>${r.attended === "" ? "—" : r.attended}</td>
+          <td>${r.source}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    fetch("UC06_conflicting_records.csv")
+      .then(response => response.ok ? response.text() : "")
+      .then(text => {
+        if (!text) return;
+        const rows = parseCSV(text);
+        const header = rows.shift() || [];
+        const index = Object.fromEntries(header.map((name, i) => [name, i]));
+        conflictRows = rows.map(row => ({
+          record: row[index.record_id],
+          obligation: row[index.obligation_id],
+          learner: row[index.learner_id],
+          cohort: row[index.cohort_id],
+          course: row[index.course_id],
+          status: row[index.attendance_status],
+          attended: row[index.attended_minutes],
+          source: row[index.attendance_source]
+        }));
+        renderConflictTable();
+      })
+      .catch(() => {
+        document.getElementById("conflict-table").innerHTML =
+          `<tr><td colspan="8">Run the dashboard from a local web server to load conflict data.</td></tr>`;
+      });
+
+    document.getElementById("table-search").addEventListener("input", renderConflictTable);
+    document.getElementById("status-filter").addEventListener("change", renderConflictTable);
+  </script>
+</body>
+</html>

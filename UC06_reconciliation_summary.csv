@@ -1,0 +1,7 @@
+Category,Count
+Original rows,200000
+Exact duplicate rows removed,8000
+Rows after duplicate removal,192000
+Rows in conflicting obligations,3992
+Rows with missing obligation ID,0
+Non-conflicting candidate rows,188008
